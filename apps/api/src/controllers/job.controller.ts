@@ -23,14 +23,14 @@ export const getAllJobs = catchAsync(async (req: AuthRequest, res: Response) => 
 
   if (search) {
     where.OR = [
-      { title: { contains: search, mode: 'insensitive' } },
-      { description: { contains: search, mode: 'insensitive' } },
-      { recruiter: { companyName: { contains: search, mode: 'insensitive' } } },
+      { title: { contains: search } },
+      { description: { contains: search } },
+      { recruiter: { companyName: { contains: search } } },
     ];
   }
 
   if (type) where.type = type;
-  if (location) where.location = { contains: location, mode: 'insensitive' };
+  if (location) where.location = { contains: location };
   if (remote === 'true') where.isRemote = true;
   if (salaryMin) where.salaryMin = { gte: parseInt(salaryMin) };
   if (salaryMax) where.salaryMax = { lte: parseInt(salaryMax) };

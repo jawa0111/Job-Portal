@@ -3,25 +3,33 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import { candidateAPI, applicationAPI } from '@/lib/api';
+import { candidateAPI, applicationAPI, fetchApiData } from '@/lib/api';
 
 export default function CandidateDashboardPage() {
   const { user, loading, isAuthenticated } = useAuth();
-  const profileQuery = useQuery({ queryKey: ['candidate-profile'], queryFn: candidateAPI.getProfile, enabled: isAuthenticated });
-  const appsQuery = useQuery({ queryKey: ['candidate-applications'], queryFn: applicationAPI.getMyApplications, enabled: isAuthenticated });
+  const profileQuery = useQuery<any>({
+    queryKey: ['candidate-profile'],
+    queryFn: () => fetchApiData(candidateAPI.getProfile()),
+    enabled: isAuthenticated,
+  });
+  const appsQuery = useQuery<any[]>({
+    queryKey: ['candidate-applications'],
+    queryFn: () => fetchApiData(applicationAPI.getMyApplications()),
+    enabled: isAuthenticated,
+  });
 
   if (loading) return <div className="page-shell">Loading...</div>;
   if (!isAuthenticated || user?.role !== 'CANDIDATE') {
     return (
-      <div className="page-shell">
+      <div className="page-shell" style={{ padding: '2rem' }}>
         <h1>Candidate access required</h1>
-        <p>Please sign in as a candidate to view your dashboard.</p>
+        <p>Please <Link href="/login">sign in</Link> as a candidate to view your dashboard.</p>
       </div>
     );
   }
 
-  const profile = profileQuery.data?.data;
-  const apps = Array.isArray(appsQuery.data?.data) ? appsQuery.data.data : [];
+  const profile = profileQuery.data;
+  const apps = appsQuery.data ?? [];
 
   return (
     <div className="page-shell" style={{ padding: '2rem' }}>
@@ -40,15 +48,21 @@ export default function CandidateDashboardPage() {
         <h2>Recent applications</h2>
         {appsQuery.isLoading ? (
           <p>Loading applications...</p>
+        ) : appsQuery.isError ? (
+          <p style={{ color: 'var(--color-danger)' }}>Failed to load applications.</p>
         ) : apps.length === 0 ? (
-          <p style={{ color: 'var(--color-text-secondary)' }}>You have not applied to any jobs yet.</p>
+          <p style={{ color: 'var(--color-text-secondary)' }}>
+            You have not applied to any jobs yet. <Link href="/jobs">Browse jobs</Link>
+          </p>
         ) : (
           <div style={{ display: 'grid', gap: '1rem', marginTop: '1rem' }}>
-            {apps.slice(0,5).map((app: any) => (
+            {apps.slice(0, 5).map((app: any) => (
               <div key={app.id} className="glass-card" style={{ padding: '1rem' }}>
-                <h3>{app.jobTitle || app.job?.title}</h3>
-                <p style={{ color: 'var(--color-text-secondary)' }}>{app.job?.location}</p>
-                <p style={{ marginTop: '0.5rem' }}>Status: {app.status}</p>
+                <h3>{app.job?.title}</h3>
+                <p style={{ color: 'var(--color-text-secondary)' }}>
+                  {app.job?.recruiter?.companyName} · {app.job?.location}
+                </p>
+                <p style={{ marginTop: '0.5rem' }}>Status: <span className="badge badge-primary">{app.status}</span></p>
               </div>
             ))}
           </div>

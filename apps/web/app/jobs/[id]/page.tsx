@@ -2,14 +2,12 @@
 
 import { useState, use } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import axios from 'axios';
+import { jobsAPI, applicationAPI, fetchApiData } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
-import { MapPin, Building, DollarSign, Calendar, ArrowLeft, Loader2, Send } from 'lucide-react';
+import { MapPin, Building, DollarSign, ArrowLeft, Loader2, Send } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
 
 export default function JobDetailPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
@@ -17,40 +15,24 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
   const { user, isAuthenticated } = useAuth();
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [coverLetter, setCoverLetter] = useState('');
-  const [isApplying, setIsApplying] = useState(false);
 
-  // Fetch job details
-  const { data, isLoading, error } = useQuery({
+  const { data: job, isLoading, error } = useQuery<any>({
     queryKey: ['job', params.id],
-    queryFn: async () => {
-      const response = await axios.get(`${API_URL}/jobs/${params.id}`);
-      return response.data;
-    },
+    queryFn: () => fetchApiData(jobsAPI.getById(params.id)),
   });
 
-  // Apply mutation
   const applyMutation = useMutation({
-    mutationFn: async () => {
-      const token = localStorage.getItem('accessToken');
-      return axios.post(`${API_URL}/applications`, {
-        jobId: params.id,
-        coverLetter,
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-    },
+    mutationFn: () =>
+      applicationAPI.apply({ jobId: params.id, coverLetter }),
     onSuccess: () => {
       toast.success('Successfully applied to job!');
       setShowApplyModal(false);
       router.push('/candidate/applications');
     },
     onError: (err: any) => {
-      console.error(err);
       toast.error(err?.response?.data?.message || 'Failed to apply. You might have already applied to this job.');
-    }
+    },
   });
-
-  const job = data?.data;
 
   if (isLoading) {
     return (
@@ -71,6 +53,8 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
     );
   }
 
+  const requirements = Array.isArray(job.requirements) ? job.requirements : [];
+
   const handleApplyClick = () => {
     if (!isAuthenticated) {
       toast.error('Please log in as a candidate to apply.');
@@ -90,19 +74,12 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
   };
 
   return (
-    <div style={{
-      background: 'var(--gradient-hero)',
-      minHeight: 'calc(100vh - 72px)',
-      padding: '3rem 1.5rem',
-      color: 'var(--color-text-primary)',
-    }}>
+    <div className="page-shell" style={{ padding: '3rem 1.5rem' }}>
       <div style={{ maxWidth: '900px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-        {/* Back Link */}
         <Link href="/jobs" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-secondary)', textDecoration: 'none', fontWeight: 600 }}>
           <ArrowLeft size={16} /> Back to Listings
         </Link>
 
-        {/* Job Header */}
         <div className="glass-card" style={{ padding: '2.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -126,17 +103,14 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
               </div>
             </div>
 
-            <button onClick={handleApplyClick} className="btn-primary" style={{ minWidth: '150px' }}>
+            <button type="button" onClick={handleApplyClick} className="btn-primary" style={{ minWidth: '150px' }}>
               Apply Now
             </button>
           </div>
         </div>
 
-        {/* Job Body */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
-          {/* Main Info */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', flex: 2 }}>
-            {/* Description */}
             <div className="glass-card" style={{ padding: '2rem' }}>
               <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '1rem' }}>Job Description</h2>
               <p style={{ color: 'var(--color-text-secondary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
@@ -144,23 +118,23 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
               </p>
             </div>
 
-            {/* Requirements */}
-            <div className="glass-card" style={{ padding: '2rem' }}>
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '1rem' }}>Job Requirements</h2>
-              <ul style={{ color: 'var(--color-text-secondary)', paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', lineHeight: 1.6 }}>
-                {job.requirements.map((req: string, index: number) => (
-                  <li key={index}>{req}</li>
-                ))}
-              </ul>
-            </div>
+            {requirements.length > 0 && (
+              <div className="glass-card" style={{ padding: '2rem' }}>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '1rem' }}>Job Requirements</h2>
+                <ul style={{ color: 'var(--color-text-secondary)', paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', lineHeight: 1.6 }}>
+                  {requirements.map((req: string, index: number) => (
+                    <li key={index}>{req}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
-          {/* Company Details Card */}
           <div style={{ flex: 1 }}>
             <div className="glass-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', position: 'sticky', top: '96px' }}>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>About the Company</h3>
               <div>
-                <h4 style={{ fontWeight: 700, color: 'var(--color-accent-tertiary)' }}>{job.recruiter?.companyName}</h4>
+                <h4 style={{ fontWeight: 700, color: 'var(--color-accent-primary)' }}>{job.recruiter?.companyName}</h4>
                 {job.recruiter?.companyWebsite && (
                   <a href={job.recruiter.companyWebsite} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', textDecoration: 'none' }}>
                     Visit Website
@@ -175,7 +149,6 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
         </div>
       </div>
 
-      {/* Apply Modal */}
       {showApplyModal && (
         <div style={{
           position: 'fixed',
@@ -183,7 +156,7 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(5, 5, 10, 0.75)',
+          background: 'var(--color-overlay)',
           backdropFilter: 'blur(10px)',
           display: 'flex',
           alignItems: 'center',
@@ -191,9 +164,11 @@ export default function JobDetailPage({ params: paramsPromise }: { params: Promi
           zIndex: 100,
           padding: '1.5rem',
         }}>
-          <div className="glass-card" style={{ width: '100%', maxWidth: '500px', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', transform: 'scale(1)', transition: 'transform 0.3s' }}>
+          <div className="glass-card" style={{ width: '100%', maxWidth: '500px', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <div>
-              <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Apply to TechCorp</h3>
+              <h3 style={{ fontSize: '1.5rem', fontWeight: 800 }}>
+                Apply to {job.recruiter?.companyName || 'Company'}
+              </h3>
               <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.85rem' }}>
                 Applying for: <strong style={{ color: 'var(--color-text-primary)' }}>{job.title}</strong>
               </p>

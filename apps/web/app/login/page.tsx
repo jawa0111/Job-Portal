@@ -1,15 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { KeyRound, Mail, ArrowRight, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getSafeRedirectPath } from '@/lib/api';
 
-export default function LoginPage() {
+function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -23,9 +25,10 @@ export default function LoginPage() {
 
     setIsLoading(true);
     try {
-      await login(email, password);
+      const user = await login(email, password);
       toast.success('Successfully logged in!');
-      router.push('/');
+      const redirect = searchParams.get('redirect');
+      router.push(getSafeRedirectPath(redirect, user.role));
       router.refresh();
     } catch (error: any) {
       console.error(error);
@@ -135,12 +138,20 @@ export default function LoginPage() {
           borderTop: '1px solid var(--color-border)',
           paddingTop: '1.25rem',
         }}>
-          Don't have an account?{' '}
-          <Link href="/register" style={{ color: 'var(--color-accent-tertiary)', textDecoration: 'none', fontWeight: 600 }}>
+          Don&apos;t have an account?{' '}
+          <Link href="/register" style={{ color: 'var(--color-accent-primary)', textDecoration: 'none', fontWeight: 600 }}>
             Sign up now
           </Link>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="page-shell">Loading...</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

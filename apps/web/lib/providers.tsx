@@ -27,19 +27,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
           position="top-right"
           toastOptions={{
             style: {
-              background: '#16162a',
-              color: '#f0f0f5',
-              border: '1px solid #2a2a40',
-              borderRadius: '12px',
+              background: '#ffffff',
+              color: '#191919',
+              border: '1px solid #e0e0e0',
+              borderRadius: '8px',
               padding: '14px 20px',
               fontSize: '14px',
               fontFamily: 'Inter, sans-serif',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
             },
             success: {
-              iconTheme: { primary: '#10b981', secondary: '#0a0a0f' },
+              iconTheme: { primary: '#057642', secondary: '#ffffff' },
             },
             error: {
-              iconTheme: { primary: '#ef4444', secondary: '#0a0a0f' },
+              iconTheme: { primary: '#cc1016', secondary: '#ffffff' },
             },
           }}
         />

@@ -37,9 +37,10 @@ export default function Navbar() {
       left: 0,
       right: 0,
       zIndex: 50,
-      background: 'rgba(10, 10, 15, 0.85)',
-      backdropFilter: 'blur(20px)',
+      background: 'var(--color-bg-glass)',
+      backdropFilter: 'blur(12px)',
       borderBottom: '1px solid var(--color-border)',
+      boxShadow: 'var(--shadow-nav)',
     }}>
       <div style={{
         maxWidth: '1280px',
@@ -80,15 +81,13 @@ export default function Navbar() {
         }}
           className="desktop-nav"
         >
-          <Link href="/jobs" style={{
+          <Link href="/jobs" className="nav-link" style={{
             color: 'var(--color-text-secondary)',
             textDecoration: 'none',
             fontSize: '0.95rem',
-            fontWeight: 500,
+            fontWeight: 600,
             transition: 'color 0.2s',
           }}
-            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--color-text-primary)'}
-            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--color-text-secondary)'}
           >
             Browse Jobs
           </Link>
@@ -206,7 +205,7 @@ export default function Navbar() {
                           background: 'none',
                           border: 'none',
                           fontFamily: 'var(--font-sans)',
-                          color: '#f87171',
+                          color: 'var(--color-danger)',
                           cursor: 'pointer',
                           marginTop: '0.25rem',
                           borderTop: '1px solid var(--color-border)',
@@ -261,7 +260,7 @@ export default function Navbar() {
           {isAuthenticated ? (
             <>
               <Link href={getDashboardLink()} onClick={() => setMobileOpen(false)} style={mobileItemStyle}>Dashboard</Link>
-              <button onClick={() => { logout(); setMobileOpen(false); }} style={{ ...mobileItemStyle, background: 'none', border: 'none', fontFamily: 'var(--font-sans)', cursor: 'pointer', width: '100%', textAlign: 'left', color: '#f87171' }}>Sign Out</button>
+              <button onClick={() => { logout(); setMobileOpen(false); }} style={{ ...mobileItemStyle, background: 'none', border: 'none', fontFamily: 'var(--font-sans)', cursor: 'pointer', width: '100%', textAlign: 'left', color: 'var(--color-danger)' }}>Sign Out</button>
             </>
           ) : (
             <>

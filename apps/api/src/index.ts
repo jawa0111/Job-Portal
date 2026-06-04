@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
 import { authRouter } from './routes/auth.routes';
 import { candidateRouter } from './routes/candidate.routes';
 import { recruiterRouter } from './routes/recruiter.routes';
@@ -21,6 +22,10 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(
+  '/api/uploads',
+  express.static(path.join(__dirname, '../uploads'))
+);
 
 // Health check
 app.get('/api/health', (_req, res) => {

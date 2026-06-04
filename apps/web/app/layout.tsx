@@ -10,8 +10,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "DevPortal | Discover Premium Jobs",
-  description: "Find candidate and recruiter jobs, resume upload, and more.",
+  title: "JobPortal | Find Your Next Role",
+  description: "Connect with employers and candidates. Browse jobs, apply, and hire on a professional network.",
 };
 
 export default function RootLayout({

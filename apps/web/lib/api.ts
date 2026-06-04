@@ -1,6 +1,36 @@
-import axios from 'axios';
+import axios, { type AxiosResponse } from 'axios';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+
+type ApiEnvelope<T> = { success: boolean; data: T; message?: string };
+
+/** Unwrap `{ success, data }` from axios responses for React Query. */
+export async function fetchApiData<T>(
+  request: Promise<AxiosResponse<ApiEnvelope<T>>>
+): Promise<T> {
+  const { data } = await request;
+  return data.data;
+}
+
+export function getDashboardPath(role?: string): string {
+  switch (role) {
+    case 'CANDIDATE':
+      return '/candidate/dashboard';
+    case 'RECRUITER':
+      return '/recruiter/dashboard';
+    case 'ADMIN':
+      return '/admin/dashboard';
+    default:
+      return '/';
+  }
+}
+
+export function getSafeRedirectPath(redirect: string | null, role?: string): string {
+  if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    return redirect;
+  }
+  return getDashboardPath(role);
+}
 
 const api = axios.create({
   baseURL: API_URL,

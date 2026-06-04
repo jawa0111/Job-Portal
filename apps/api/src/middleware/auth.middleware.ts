@@ -26,7 +26,7 @@ export const authenticate = async (
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(
       token,
-      process.env.JWT_ACCESS_SECRET || 'default-secret'
+      process.env.JWT_ACCESS_SECRET || 'default-access-secret'
     ) as { userId: string };
 
     const user = await prisma.user.findUnique({

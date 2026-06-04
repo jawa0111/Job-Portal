@@ -14,11 +14,11 @@ export const getAllUsers = catchAsync(async (req: AuthRequest, res: Response) =>
   if (role) where.role = role;
   if (search) {
     where.OR = [
-      { email: { contains: search, mode: 'insensitive' } },
-      { candidate: { firstName: { contains: search, mode: 'insensitive' } } },
-      { candidate: { lastName: { contains: search, mode: 'insensitive' } } },
-      { recruiter: { firstName: { contains: search, mode: 'insensitive' } } },
-      { recruiter: { companyName: { contains: search, mode: 'insensitive' } } },
+      { email: { contains: search } },
+      { candidate: { firstName: { contains: search } } },
+      { candidate: { lastName: { contains: search } } },
+      { recruiter: { firstName: { contains: search } } },
+      { recruiter: { companyName: { contains: search } } },
     ];
   }
 
@@ -92,8 +92,8 @@ export const getAllJobsAdmin = catchAsync(async (req: AuthRequest, res: Response
   const where: any = {};
   if (search) {
     where.OR = [
-      { title: { contains: search, mode: 'insensitive' } },
-      { recruiter: { companyName: { contains: search, mode: 'insensitive' } } },
+      { title: { contains: search } },
+      { recruiter: { companyName: { contains: search } } },
     ];
   }
 

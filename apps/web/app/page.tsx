@@ -28,12 +28,12 @@ export default function Home() {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '0.5rem',
-          background: 'rgba(99, 102, 241, 0.1)',
-          border: '1px solid rgba(99, 102, 241, 0.2)',
+          background: 'var(--color-accent-tint)',
+          border: '1px solid var(--color-accent-tint-border)',
           padding: '0.5rem 1rem',
           borderRadius: 'var(--radius-full)',
           fontSize: '0.85rem',
-          color: 'var(--color-accent-tertiary)',
+          color: 'var(--color-accent-primary)',
           fontWeight: 600,
         }}>
           <Star size={14} fill="var(--color-accent-tertiary)" /> Discover your dream engineering role
@@ -47,7 +47,7 @@ export default function Home() {
           letterSpacing: '-0.02em',
         }}>
           Elevate Your Career with <br />
-          <span className="gradient-text">DevPortal</span>
+          <span className="gradient-text">JobPortal</span>
         </h1>
 
         <p style={{
@@ -78,7 +78,7 @@ export default function Home() {
       {/* Stats Section */}
       <section style={{
         maxWidth: '1280px',
-        margin: '0 auto w-full',
+        margin: '0 auto',
         width: '100%',
         padding: '2rem 1.5rem',
         display: 'grid',
@@ -112,7 +112,7 @@ export default function Home() {
           textAlign: 'center',
           marginBottom: '3rem',
         }}>
-          Why Professionals Choose <span className="gradient-text">DevPortal</span>
+          Why Professionals Choose <span className="gradient-text">JobPortal</span>
         </h2>
 
         <div style={{
@@ -125,7 +125,7 @@ export default function Home() {
             <div style={{
               width: '48px',
               height: '48px',
-              background: 'rgba(99, 102, 241, 0.1)',
+              background: 'var(--color-accent-tint)',
               borderRadius: '12px',
               display: 'flex',
               alignItems: 'center',
@@ -145,7 +145,7 @@ export default function Home() {
             <div style={{
               width: '48px',
               height: '48px',
-              background: 'rgba(139, 92, 246, 0.1)',
+              background: 'var(--color-bg-tertiary)',
               borderRadius: '12px',
               display: 'flex',
               alignItems: 'center',

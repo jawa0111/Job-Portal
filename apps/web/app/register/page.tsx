@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, KeyRound, User, Building, ArrowRight, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { getDashboardPath } from '@/lib/api';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -43,9 +44,9 @@ export default function RegisterPage() {
         payload.companyName = companyName;
       }
 
-      await register(payload);
+      const newUser = await register(payload);
       toast.success('Successfully registered!');
-      router.push('/');
+      router.push(getDashboardPath(newUser.role));
       router.refresh();
     } catch (error: any) {
       console.error(error);
@@ -75,7 +76,7 @@ export default function RegisterPage() {
         <div style={{ textAlign: 'center' }}>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Create Your Account</h2>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
-            Join DevPortal today and connect with premium companies
+            Join JobPortal today and connect with leading companies
           </p>
         </div>
 

@@ -61,12 +61,14 @@ export const uploadResume = catchAsync(async (req: AuthRequest, res: Response) =
     select: { resumePublicId: true },
   });
 
-  // Delete old resume from cloudinary if exists
   if (existing?.resumePublicId) {
-    await deleteFromCloudinary(existing.resumePublicId);
+    try {
+      await deleteFromCloudinary(existing.resumePublicId);
+    } catch {
+      // ignore cleanup errors
+    }
   }
 
-  // Upload to cloudinary
   const { url, publicId } = await uploadToCloudinary(req.file.path);
 
   // Clean up local file

@@ -2,11 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import Link from 'next/link';
-import { Search, MapPin, Briefcase, DollarSign, Home as HomeIcon, CheckCircle2, ChevronRight, Building } from 'lucide-react';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+import { Search, MapPin, ChevronRight, Building, DollarSign } from 'lucide-react';
+import { jobsAPI, fetchApiData } from '@/lib/api';
 
 export default function JobsPage() {
   const [search, setSearch] = useState('');
@@ -33,7 +31,7 @@ export default function JobsPage() {
   }, [location]);
 
   // React Query query to fetch jobs
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useQuery<any[]>({
     queryKey: ['jobs', debouncedSearch, debouncedLocation, type, isRemote],
     queryFn: async () => {
       const params: any = {
@@ -45,12 +43,11 @@ export default function JobsPage() {
       if (type) params.type = type;
       if (isRemote !== null) params.remote = isRemote.toString();
 
-      const response = await axios.get(`${API_URL}/jobs`, { params });
-      return response.data;
+      return fetchApiData(jobsAPI.getAll(params));
     },
   });
 
-  const jobs = data?.data || [];
+  const jobs = data || [];
 
   return (
     <div style={{
