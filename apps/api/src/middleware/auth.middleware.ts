@@ -2,7 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma';
 import { AppError } from './error.middleware';
-import { Role } from '@prisma/client';
+
+type Role = 'CANDIDATE' | 'RECRUITER' | 'ADMIN';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -42,7 +43,7 @@ export const authenticate = async (
       throw new AppError('Account has been deactivated.', 403);
     }
 
-    req.user = { id: user.id, email: user.email, role: user.role };
+    req.user = { id: user.id, email: user.email, role: user.role as Role };
     next();
   } catch (error) {
     if (error instanceof AppError) {
