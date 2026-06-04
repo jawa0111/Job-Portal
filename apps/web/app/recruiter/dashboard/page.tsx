@@ -25,7 +25,7 @@ export default function RecruiterDashboardPage() {
   }
 
   const profile = profileQuery.data?.data;
-  const jobs = jobsQuery.data?.data || [];
+  const jobs = Array.isArray(jobsQuery.data?.data) ? jobsQuery.data.data : [];
 
   return (
     <div className="page-shell" style={{ padding: '2rem' }}>

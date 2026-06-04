@@ -1,12 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { candidateAPI } from '@/lib/api';
+import { candidateAPI, applicationAPI } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 
 export default function CandidateApplicationsPage() {
   const { user, loading, isAuthenticated } = useAuth();
-  const { data, isLoading, error } = useQuery({ queryKey: ['candidate-applications'], queryFn: candidateAPI.getMyApplications, enabled: isAuthenticated });
+  const { data, isLoading, error } = useQuery({ queryKey: ['candidate-applications'], queryFn: applicationAPI.getMyApplications, enabled: isAuthenticated });
 
   if (loading) return <div className="page-shell">Loading...</div>;
   if (!isAuthenticated || user?.role !== 'CANDIDATE') {
@@ -18,7 +18,7 @@ export default function CandidateApplicationsPage() {
     );
   }
 
-  const apps = data?.data || [];
+  const apps = Array.isArray(data?.data) ? data.data : [];
 
   return (
     <div className="page-shell" style={{ padding: '2rem' }}>

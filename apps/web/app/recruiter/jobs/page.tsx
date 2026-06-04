@@ -22,7 +22,7 @@ export default function RecruiterJobsPage() {
     );
   }
 
-  const jobs = data?.data || [];
+  const jobs = Array.isArray(data?.data) ? data.data : [];
 
   return (
     <div className="page-shell" style={{ padding: '2rem' }}>

@@ -3,12 +3,12 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import { candidateAPI } from '@/lib/api';
+import { candidateAPI, applicationAPI } from '@/lib/api';
 
 export default function CandidateDashboardPage() {
   const { user, loading, isAuthenticated } = useAuth();
   const profileQuery = useQuery({ queryKey: ['candidate-profile'], queryFn: candidateAPI.getProfile, enabled: isAuthenticated });
-  const appsQuery = useQuery({ queryKey: ['candidate-applications'], queryFn: candidateAPI.getMyApplications, enabled: isAuthenticated });
+  const appsQuery = useQuery({ queryKey: ['candidate-applications'], queryFn: applicationAPI.getMyApplications, enabled: isAuthenticated });
 
   if (loading) return <div className="page-shell">Loading...</div>;
   if (!isAuthenticated || user?.role !== 'CANDIDATE') {
@@ -21,7 +21,7 @@ export default function CandidateDashboardPage() {
   }
 
   const profile = profileQuery.data?.data;
-  const apps = appsQuery.data?.data || [];
+  const apps = Array.isArray(appsQuery.data?.data) ? appsQuery.data.data : [];
 
   return (
     <div className="page-shell" style={{ padding: '2rem' }}>
